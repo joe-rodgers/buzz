@@ -1,0 +1,14 @@
+# Adds the buzz-pair-relay sidecar that deploy/compose/ omits upstream.
+# Without it the relay advertises NIP-43, the desktop falls back to a legacy
+# /pair path, nothing serves it, and mobile QR pairing 404s. See block/buzz#3842.
+services:
+  pairing-relay:
+    image: ${BUZZ_IMAGE:-ghcr.io/block/buzz:main}
+    entrypoint: ["/usr/local/bin/buzz-pair-relay"]
+    environment:
+      BUZZ_PAIR_RELAY_BIND_ADDR: 0.0.0.0:3001
+    ports:
+      - "127.0.0.1:3001:3001"
+    restart: unless-stopped
+    networks:
+      - buzz-net
